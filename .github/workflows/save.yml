@@ -1,0 +1,19 @@
+name: Docker-Save-Action
+on: 
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pull and Save Image
+        run: |
+          docker pull dgtlmoon/changedetection.io:latest
+          docker save dgtlmoon/changedetection.io:latest > changedetection.tar
+          
+      - name: Upload to GitHub
+        uses: actions/upload-artifact@v4
+        with:
+          name: my-docker-tar
+          path: changedetection.tar
+          retention-days: 1
