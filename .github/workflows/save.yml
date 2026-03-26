@@ -1,19 +1,33 @@
-name: Docker-Save-Action
-on: 
-  workflow_dispatch:
+name: Docker Image Downloader (Add-ons)
+
+on:
+  workflow_dispatch: # 手动触发
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Pull and Save Image
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # 1. 拉取并打包 Playwright 浏览器镜像 (约 400MB+)
+      - name: Pull and Save Playwright Chrome
         run: |
-          docker pull dgtlmoon/changedetection.io:latest
-          docker save dgtlmoon/changedetection.io:latest > changedetection.tar
-          
-      - name: Upload to GitHub
+          docker pull browserless/chrome:latest
+          docker save browserless/chrome:latest -o playwright-chrome.tar
+
+      # 2. 拉取并打包 Socks5 代理镜像 (非常小，约 10MB)
+      - name: Pull and Save Socks5 Proxy
+        run: |
+          docker pull serjs/go-socks5-proxy:latest
+          docker save serjs/go-socks5-proxy:latest -o socks5-proxy.tar
+
+      # 3. 上传到 GitHub Actions Artifacts
+      - name: Upload Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: my-docker-tar
-          path: changedetection.tar
-          retention-days: 1
+          name: monitor-addons-pack
+          path: |
+            playwright-chrome.tar
+            socks5-proxy.tar
+          retention-days: 1 # 节省空间，下载完就删
